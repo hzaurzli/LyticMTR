@@ -66,7 +66,7 @@ python mlsmote.py -iX train_1.txt -iy laber_class.txt -o random_sample -n 673
 ## -o output path
 ## -n number of newly generated sample
 ```
-**Notice:** In this study, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'
+***Notice:*** In this study, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'
 
 **Training model:**
 
