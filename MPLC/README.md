@@ -1,5 +1,5 @@
 # MPLC: Multi-Class Phage Lysin Cleavage type predictor
-<p><font size="5"><b><i>Notice: </i></b></font>The number of amino acids in a protein sequence cannot exceed 500 AA</p>
+### ***Notice:*** The number of amino acids in a protein sequence cannot exceed 500 AA
 
 ![MLPC](https://github.com/user-attachments/assets/c4f2b9db-90e3-44f9-9ca2-66c95801b31b)
 
@@ -65,8 +65,7 @@ python mlsmote.py -iX train_1.txt -iy laber_class.txt -o random_sample -n 673
 ## -o output path
 ## -n number of newly generated sample
 ```
-<p><font size="5"><b><i>Notice: </i></b></font>In this study, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'</p>
-<br>
+### ***Notice:*** In this study, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'
 
 **Training model:**
 
