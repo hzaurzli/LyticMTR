@@ -68,7 +68,7 @@ python mlsmote.py -iX train_1.txt -iy laber_class.txt -o /.../outputFolder/ -n 8
 # Obtain final training sets
 cat feat_amidase_1500.txt feat_CHAP_1500.txt feat_glycosidase_1500.txt feat_other_1500.txt X_res.txt > train_2.txt
 ```
-<p><font size="5"><b><i>Notice: </i></b></font> In this study, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'</p>
+<p><font size="5"><b><i>Notice: </i></b></font> In "Mlsmote" section, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'</p>
 <br>
 
 **Training model:**
