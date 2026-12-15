@@ -59,7 +59,7 @@ cat feat_amidase_1500.txt feat_CHAP_1500.txt feat_glycosidase_1500.txt feat_othe
 
 # Mlsmote
 ## In this study, we only apply 'mlsmote.py' to generate pseudo data in class 'peptidase'
-python mlsmote.py -iX train_1.txt -iy laber_class.txt -o /.../outputFolder/ -n 673
+python mlsmote.py -iX train_1.txt -iy laber_class.txt -o /.../outputFolder/ -n 873
 ## -iX feature table (txt,'\t')
 ## -iy laber file (txt, '\t')
 ## -o output path
