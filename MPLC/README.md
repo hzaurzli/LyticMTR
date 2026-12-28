@@ -1,7 +1,7 @@
 # MPLC: Multi-Class Phage Lysin Cleavage type predictor
 <p><font size="5"><b><i>Notice: </i></b></font> The number of amino acids in a protein sequence cannot exceed 500 AA</p>
 
-![MLPC](https://github.com/user-attachments/assets/c4f2b9db-90e3-44f9-9ca2-66c95801b31b)
+![MLPC](https://github.com/user-attachments/assets/c8a98781-e83a-43d3-8806-9ba6d809a6aa)
 
 # Installation
 
