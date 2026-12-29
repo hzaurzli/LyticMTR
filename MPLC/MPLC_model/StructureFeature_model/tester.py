@@ -133,8 +133,8 @@ if __name__ == '__main__':
     g = open(Args.input_y)
     h5_model = Args.model_path
     
-    # f = open('/home/user/Desktop/yyf_data/laber/random_sample/final_input.txt')
-    # g = open('/home/user/Desktop/yyf_data/laber/random_sample/laber.txt')
+    # f = open('/root/Desktop/yyf_data/laber/random_sample/final_input.txt')
+    # g = open('/root/Desktop/yyf_data/laber/random_sample/laber.txt')
     
     max_seq_len = 500
     feats = []
