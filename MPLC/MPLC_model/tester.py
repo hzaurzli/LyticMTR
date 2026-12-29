@@ -8,12 +8,11 @@ from keras.optimizers import Adam
 from keras.models import model_from_json
 from evaluation import scores, evaluate
 import pickle
+from keras.models import load_model
 from keras.backend import expand_dims
 import numpy as np
 import pandas as pd
 import argparse
-import tensorflow as tf
-from tensorflow.keras.models import load_model
 
 
 def catch(data, label):
@@ -134,8 +133,8 @@ if __name__ == '__main__':
     g = open(Args.input_y)
     h5_model = Args.model_path
     
-    # f = open('/home/user/Desktop/yyf_data/laber/random_sample/final_input.txt')
-    # g = open('/home/user/Desktop/yyf_data/laber/random_sample/laber.txt')
+    # f = open('/root/Desktop/yyf_data/laber/random_sample/final_input.txt')
+    # g = open('/root/Desktop/yyf_data/laber/random_sample/laber.txt')
     
     max_seq_len = 500
     feats = []

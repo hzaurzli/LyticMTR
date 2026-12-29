@@ -82,11 +82,11 @@ def CNN_base(length, out_length, para):
 
     x = Flatten()(merge)
     x = Dense(fd, activation='relu', name='FC1', W_regularizer=l2(l2value))(x)
-    output = Dense(out_length, activation='sigmoid', name='output', W_regularizer=l2(l2value))(x)
+    output = Dense(out_length, activation='softmax', name='output', W_regularizer=l2(l2value))(x)
 
     model = Model(inputs=main_input, output=output)
     adam = Adam(lr=lr)
-    model.compile(optimizer=adam, loss='binary_crossentropy', metrics=['accuracy'])
+    model.compile(optimizer=adam, loss='categorical_crossentropy', metrics=['accuracy'])
 
     model.summary()
 
@@ -159,12 +159,12 @@ def BiGRU_base(length, out_length, para):
     x = Flatten()(x)
     x = Dense(fd, activation='relu', name='FC1', W_regularizer=l2(l2value))(x)
 
-    # output = Dense(out_length, activation='sigmoid', name='output')(x)
-    output = Dense(out_length, activation='sigmoid', name='output', W_regularizer=l2(l2value))(x)
+    # output = Dense(out_length, activation='softmax', name='output')(x)
+    output = Dense(out_length, activation='softmax', name='output', W_regularizer=l2(l2value))(x)
 
     model = Model(inputs=main_input, output=output)
     adam = Adam(lr=lr)
-    model.compile(optimizer=adam, loss='binary_crossentropy', metrics=['accuracy'])
+    model.compile(optimizer=adam, loss='categorical_crossentropy', metrics=['accuracy'])
 
     model.summary()
 
@@ -238,14 +238,13 @@ def BiLSTM_base(length, out_length, para):
     x = Flatten()(x)
     x = Dense(fd, activation='relu', name='FC1', W_regularizer=l2(l2value))(x)
 
-    # output = Dense(out_length, activation='sigmoid', name='output')(x)
-    output = Dense(out_length, activation='sigmoid', name='output', W_regularizer=l2(l2value))(x)
+    # output = Dense(out_length, activation='softmax', name='output')(x)
+    output = Dense(out_length, activation='softmax', name='output', W_regularizer=l2(l2value))(x)
 
     model = Model(inputs=main_input, output=output)
     adam = Adam(lr=lr)
-    model.compile(optimizer=adam, loss='binary_crossentropy', metrics=['accuracy'])
+    model.compile(optimizer=adam, loss='categorical_crossentropy', metrics=['accuracy'])
 
     model.summary()
 
     return model
-    
