@@ -26,14 +26,28 @@ def fasta2dict(fasta_name):
     return fa_dict
 
 
+def normalize_name(raw):
+    head = raw.strip().split()[0]
+    if head.startswith('s') and '|' in head:
+        return head.split('|')[1]
+    return head
+
+
 def iter_feature_table(path):
     with open(path) as f:
         for line in f:
-            line = line.strip()
-            if not line:
+            line = line.rstrip('\n')
+            if not line.strip():
                 continue
-            feat_other = line.split('\t')[1:]
-            yield np.array([list(map(float, feat_other))], dtype=np.float32)
+            parts = line.split('\t')
+            name = normalize_name(parts[0])
+            feat = np.array([list(map(float, parts[1:]))], dtype=np.float32)
+            yield name, feat
+
+
+def count_feature_rows(path):
+    with open(path) as f:
+        return sum(1 for line in f if line.strip())
 
 
 def build_gradcam_function(model, layer_name):
@@ -47,13 +61,10 @@ def build_gradcam_function(model, layer_name):
     pred_index = tf.argmax(model_output[0])
     class_score = tf.gather(model_output[0], pred_index)
 
-    grads = K.gradients(class_score, layer_output)
-    grads = grads[0]
-
+    grads = K.gradients(class_score, layer_output)[0]
     pooled_grads = K.mean(grads, axis=(0, 1))
 
-    iterate = K.function([model.input], [pooled_grads, layer_output[0]])
-    return iterate
+    return K.function([model.input], [pooled_grads, layer_output[0]])
 
 
 def compute_heatmap(iterate, X):
@@ -63,21 +74,24 @@ def compute_heatmap(iterate, X):
     return np.squeeze(heatmap)
 
 
-def write_results(fa_dict, mean_heatmap, res_path):
-    os.makedirs(res_path, exist_ok=True)
-    n = mean_heatmap.shape[0]
+def normalize_heatmap(hm):
+    hm = np.maximum(hm, 0.0)
+    return hm / (hm.max() + 1e-10)
 
+
+def write_results(fa_dict, heatmaps, res_path):
+    os.makedirs(res_path, exist_ok=True)
     for key, seq in fa_dict.items():
-        head = key.strip().split(' ')[0]
-        if head.startswith('s'):
-            name = head.split('|')[1]
-        else:
-            name = head
+        name = normalize_name(key)
+        if name not in heatmaps:
+            continue
+        hm = normalize_heatmap(heatmaps[name])
+        n = len(hm)
         out_path = os.path.join(res_path, name + ".csv")
         with open(out_path, "w") as f:
             f.write("No.,residue,weight\n")
             for i, aa in enumerate(seq):
-                w = float(mean_heatmap[i]) if i < n else 0.0
+                w = float(hm[i]) if i < n else 0.0
                 f.write(f"{i+1},{aa},{w}\n")
 
 
@@ -98,37 +112,41 @@ def main():
         },
     )
 
-    print("model.output:", model.output)
-
     iterate = build_gradcam_function(model, args.layer)
-
     fa_dict = fasta2dict(args.ss8_file)
-    total_samples = 0
-    with open(args.input_X) as f:
-        for line in f:
-            if line.strip():
-                total_samples += 1
 
-    mean_heatmap = None
-    for X in tqdm(iter_feature_table(args.input_X),
-                  total=total_samples,
-                  desc="Computing Grad-CAM-BiGRU heatmaps"):
+    total = count_feature_rows(args.input_X)
+
+    heatmaps = {}
+    total_samples = 0
+    for name, X in tqdm(
+        iter_feature_table(args.input_X),
+        total=total,
+        desc="Computing Grad-CAM-BiGRU heatmaps",
+        unit="sample",
+        dynamic_ncols=True,
+    ):
+        total_samples += 1
         hm = compute_heatmap(iterate, X)
-        if mean_heatmap is None:
-            mean_heatmap = np.zeros_like(hm, dtype=np.float64)
-        mean_heatmap += hm
+        heatmaps.setdefault(name, []).append(hm)
 
     if total_samples == 0:
         raise ValueError("No samples found in input_X")
 
-    mean_heatmap /= total_samples
-    mean_heatmap = np.maximum(mean_heatmap, 0.0)
-    mean_heatmap = mean_heatmap / (mean_heatmap.max() + 1e-10)
+    for name in list(heatmaps.keys()):
+        heatmaps[name] = np.mean(heatmaps[name], axis=0)
 
-    print("Final heatmap shape:", mean_heatmap.shape)
-    print(mean_heatmap)
+    fa_names = {normalize_name(k) for k in fa_dict}
+    feat_names = set(heatmaps.keys())
+    only_fa = fa_names - feat_names
+    only_feat = feat_names - fa_names
+    print(f"FASTA: {len(fa_names)}, Feature: {len(feat_names)}")
+    if only_fa:
+        print(f"[WARN] only in FASTA ({len(only_fa)}): {sorted(only_fa)[:10]}")
+    if only_feat:
+        print(f"[WARN] only in Feature ({len(only_feat)}): {sorted(only_feat)[:10]}")
 
-    write_results(fa_dict, mean_heatmap, args.res_path)
+    write_results(fa_dict, heatmaps, args.res_path)
 
 
 if __name__ == '__main__':
