@@ -64,7 +64,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="SS motif finder")
     parser.add_argument("-i", "--input", required=True, type=str, help="Grad-CAM-BiGRU position weight file (.csv) path")
     parser.add_argument("-o", "--output", required=True, type=str, help="SS motif information")
-    parser.add_argument("-c", "--cut_off", required=True, type=float, help="Grad-CAM position weight cut off")
+    parser.add_argument("-c", "--cut_off", required=True, type=float, help="The element position weight cut off (Grad-CAM-BiGRU)")
     parser.add_argument("-mu", "--motif_length_upper", required=True, type=int, help="Motif length upper")
     parser.add_argument("-ml", "--motif_length_lower", required=True, type=int, help="Motif length lower")
     Args = parser.parse_args()
